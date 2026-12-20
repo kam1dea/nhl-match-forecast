@@ -5,7 +5,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "data" / "predictions.sqlite3"
+DB_PATH = Path(__file__).resolve().parents[1] / "data" / "predictions.sqlite3"
 
 
 def connect(path=None):

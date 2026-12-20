@@ -1,4 +1,4 @@
-// Run with: node test_time.js
+// Run from the project root: node tests/test_time.js
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");

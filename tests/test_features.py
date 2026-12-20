@@ -1,5 +1,5 @@
 import unittest
-from features import build_features
+from nhl.features import build_features
 
 
 def game(number, day, home_goals, away_goals):

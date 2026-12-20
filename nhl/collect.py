@@ -9,7 +9,7 @@ from pathlib import Path
 import requests
 
 BASE = "https://api-web.nhle.com/v1"
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 FIELDS = [
     "game_id", "season", "date", "start_utc", "home_id", "home_team",
     "away_id", "away_team", "home_reg_goals", "away_reg_goals", "total_reg_goals",

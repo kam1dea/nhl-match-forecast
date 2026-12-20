@@ -1,6 +1,6 @@
 import unittest
 
-from collect import build_row
+from nhl.collect import build_row
 
 
 class BuildRowTests(unittest.TestCase):

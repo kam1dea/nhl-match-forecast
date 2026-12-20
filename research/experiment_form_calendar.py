@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score, log_loss
 
-from experiment import FOLDS, feature_columns, load_features, make_model
+from nhl.experiment import FOLDS, feature_columns, load_features, make_model
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CALENDAR = ("games_last7", "games_last10", "back_to_back", "prior_away_streak")
 
 

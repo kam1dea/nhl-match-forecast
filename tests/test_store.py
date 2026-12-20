@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
 
-from store import delete_forecast, history, save_forecast
+from nhl.store import delete_forecast, history, save_forecast
 
 
 class StoreTests(unittest.TestCase):

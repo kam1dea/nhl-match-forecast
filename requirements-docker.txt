@@ -1,0 +1,2 @@
+# One worker is required because data-update status is stored in process memory.
+gunicorn>=23,<24

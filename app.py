@@ -9,13 +9,13 @@ import pandas as pd
 import requests
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
-from features import build_features
-from experiment import feature_columns, make_model
-from extended_metrics import CONFIG as METRICS_CONFIG, predict_metrics
-from schedule import upcoming
-from store import delete_forecast, forecast_exists, history, save_forecast
-from team_catalog import team_info
-import update_data
+from nhl.features import build_features
+from nhl.experiment import feature_columns, make_model
+from nhl.extended_metrics import CONFIG as METRICS_CONFIG, predict_metrics
+from nhl.schedule import upcoming
+from nhl.store import delete_forecast, forecast_exists, history, save_forecast
+from nhl.team_catalog import team_info
+from nhl import update_data
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -30,7 +30,7 @@ def load_data(allow_stale=False):
     features = pd.read_csv(ROOT / "data/features_extended.csv", dtype={"date": str})
     last_day = max(game["date"] for game in games)
     if not allow_stale and max(features["date"]) != last_day:
-        raise ValueError("Таблица признаков устарела. Запустите python features.py.")
+        raise ValueError("Таблица признаков устарела. Запустите python -m nhl.features.")
     latest_season = max(game["season"] for game in games)
     teams = {}
     for game in games:

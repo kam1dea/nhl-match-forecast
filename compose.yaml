@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: .
+    image: nhl-match-forecast:local
+    init: true
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data

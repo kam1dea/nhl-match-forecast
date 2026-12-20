@@ -7,10 +7,10 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, log_loss, mean_absolute_error
 
-from experiment import FOLDS, feature_columns, make_model
-from features import build_features
+from nhl.experiment import FOLDS, feature_columns, make_model
+from nhl.features import build_features
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OUTCOME = {"task": "outcome", "model": "forest", "window": 20, "feature_set": "all"}
 GOALS = {"task": "goals", "model": "median", "window": 20, "feature_set": "all"}
 

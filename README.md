@@ -4,18 +4,25 @@
 общего количества шайб, бросков в створ и штрафных минут. Доступны расписание,
 ручной прогноз, сохранение прогнозов в SQLite и сравнение с результатами.
 
-## Установка и первый запуск
+## Способ 1: запуск из репозитория
 
-Требуются Python 3, интернет для NHL API и логотипов команд, а также
-Node.js только для JavaScript-тестов. Команды для PowerShell из папки проекта:
+Требуются Git, Python 3, интернет для NHL API и логотипов команд, а также
+Node.js только для JavaScript-тестов. Скачайте проект и перейдите в его папку:
+
+```powershell
+git clone https://github.com/kam1dea/nhl-match-forecast.git
+cd nhl-match-forecast
+```
+
+Создайте окружение, установите зависимости и подготовьте данные:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python collect.py --start 2024-10-01
-python features.py
-python experiment.py
+python -m nhl.collect --start 2024-10-01
+python -m nhl.features
+python -m nhl.experiment
 python app.py
 ```
 
@@ -24,14 +31,97 @@ python app.py
 переиспользуют сохранённые ответы. Для запуска тестов после подготовки данных:
 
 ```powershell
-python -m unittest -v
-node test_loading.js
-node test_time.js
+python -m unittest discover -s tests -v
+node tests/test_loading.js
+node tests/test_time.js
 ```
 
 **Данные и личная история не включены в Git.** После клонирования нужно
 выполнить сбор и подготовку, указанные выше; база прогнозов создаётся локально.
-Файл `data/experiments.json`, необходимый приложению, создаёт `experiment.py`.
+Файл `data/experiments.json`, необходимый приложению, создаёт `nhl.experiment`.
+
+### Docker Compose из репозитория
+
+Требуются Docker и Docker Compose. Из папки проекта:
+
+```powershell
+docker compose build
+docker compose up -d
+```
+
+Откройте <http://127.0.0.1:5000>. Если в папке `data/` уже есть подготовленные
+матчи и признаки, контейнер использует их. При первом запуске после клонирования
+сначала соберите данные и обучающие признаки через тот же образ:
+
+```powershell
+docker compose build
+docker compose run --rm --no-deps web python -m nhl.collect --start 2024-10-01
+docker compose run --rm --no-deps web python -m nhl.features
+docker compose run --rm --no-deps web python -m nhl.experiment
+docker compose up -d
+```
+
+Сбор всех сезонов и эксперименты могут занять значительное время. Команда
+`docker compose logs -f web` показывает журнал приложения, `docker compose stop`
+останавливает контейнер. Для повторного запуска используйте `docker compose up -d`.
+
+Папка `data/` подключена с компьютера к `/app/data`: обновления, исходные
+ответы NHL и база прогнозов сохраняются на компьютере при остановке контейнера.
+В сам Docker-образ эти данные и токены не включаются. На Linux папка должна
+быть доступна на запись пользователю контейнера с UID `10001`. Порт публикуется
+только на `127.0.0.1`. Для работы фонового обновления используется один процесс
+Gunicorn с несколькими потоками; не увеличивайте число процессов без переноса
+состояния обновления в общее хранилище.
+
+## Способ 2: запуск из опубликованного Docker-образа
+
+Для этого способа исходный код и репозиторий скачивать не требуется. Нужны
+Docker и интернет. Образ опубликован в GitHub Container Registry:
+
+```powershell
+docker pull ghcr.io/kam1dea/nhl-match-forecast:latest
+```
+
+При первом запуске подготовьте данные в постоянном Docker-томе `nhl-data`:
+
+```powershell
+docker run --rm -v nhl-data:/app/data ghcr.io/kam1dea/nhl-match-forecast:latest python -m nhl.collect --start 2024-10-01
+docker run --rm -v nhl-data:/app/data ghcr.io/kam1dea/nhl-match-forecast:latest python -m nhl.features
+docker run --rm -v nhl-data:/app/data ghcr.io/kam1dea/nhl-match-forecast:latest python -m nhl.experiment
+```
+
+Первоначальная загрузка сезонов и сравнение моделей могут занять значительное
+время. Данные не включены в образ; Docker-том сохраняет их и базу прогнозов
+между запусками контейнера.
+
+Запустите приложение и откройте <http://127.0.0.1:5000>:
+
+```powershell
+docker run -d --name nhl-forecast -p 127.0.0.1:5000:5000 -v nhl-data:/app/data ghcr.io/kam1dea/nhl-match-forecast:latest
+```
+
+Для остановки используйте `docker stop nhl-forecast`, для повторного запуска —
+`docker start nhl-forecast`. Если порт 5000 уже занят, сначала остановите другое
+приложение или используйте, например, `-p 127.0.0.1:5001:5000`.
+Параметр `127.0.0.1` ограничивает доступ с других устройств.
+
+Если доступ к пакету в будущем станет закрытым, перед загрузкой образа потребуется
+авторизация в GHCR с правом `read:packages` и доступом к пакету:
+
+```powershell
+gh auth token | docker login ghcr.io --username kam1dea --password-stdin
+```
+
+## Структура проекта
+
+- `app.py` — точка запуска и маршруты Flask;
+- `nhl/` — сбор данных, подготовка признаков, модели, история и расписание;
+- `research/` — исследовательские сравнения моделей;
+- `scripts/` — вспомогательные команды, включая защищённый запуск ngrok;
+- `templates/`, `static/` — страницы и оформление;
+- `tests/` — тесты Python и JavaScript;
+- `data/` — локальные данные и база прогнозов; в Git и Docker-образ не входят;
+- `Dockerfile`, `compose.yaml` — сборка и запуск контейнера.
 
 ## Защищённая демонстрация через ngrok
 
@@ -42,12 +132,15 @@ node test_time.js
 
 1. Создайте аккаунт ngrok и получите [authtoken](https://dashboard.ngrok.com/get-started/your-authtoken).
    Не отправляйте его в чат и не сохраняйте в Git.
-2. Установите дополнительный пакет и в одном терминале запустите приложение:
+2. Установите дополнительный пакет. Если приложение не запущено в Docker,
+   запустите его локально:
 
    ```powershell
    python -m pip install -r requirements-ngrok.txt
    python app.py
    ```
+
+   Если контейнер уже работает на порту 5000, `python app.py` запускать не нужно.
 
 3. Во втором терминале в папке проекта активируйте то же окружение, затем
    введите токен через скрытый ввод и запустите туннель:
@@ -57,7 +150,7 @@ node test_time.js
    $secret = Read-Host "Authtoken ngrok" -AsSecureString
    $env:NGROK_AUTHTOKEN = [System.Net.NetworkCredential]::new("", $secret).Password
    Remove-Variable secret
-   python start_ngrok.py
+   python -m scripts.start_ngrok
    ```
 
    Скрипт запросит отдельные логин и пароль для доступа к демонстрации и
@@ -72,7 +165,7 @@ node test_time.js
 Требуются Python 3 и `requests`. Запуск из этой папки:
 
 ```powershell
-python collect.py --start 2024-10-01
+python -m nhl.collect --start 2024-10-01
 ```
 
 Скрипт загружает завершённые матчи регулярного чемпионата из публичного API NHL.
@@ -94,8 +187,8 @@ python collect.py --start 2024-10-01
 ## Подготовка признаков
 
 ```powershell
-python features.py
-python -m unittest -v
+python -m nhl.features
+python -m unittest discover -s tests -v
 ```
 
 Для каждой команды рассчитываются средние показатели за пять предыдущих матчей,
@@ -108,7 +201,7 @@ python -m unittest -v
 
 ## Первое сравнение моделей
 
-Установить зависимости из `requirements.txt` и запустить `python train.py`.
+Установить зависимости из `requirements.txt` и запустить `python -m research.train`.
 Обучение: до 01.11.2026; проверка: ноябрь 2026; итоговый тест: с 01.12.2026.
 Модели с заранее заданными параметрами обучаются только на обучающей части.
 Результаты сохраняются в `data/model_results.json`. Итоговый тест нельзя
@@ -116,7 +209,7 @@ python -m unittest -v
 
 ## Локальный веб-интерфейс
 
-Запустите `python experiment.py`, затем `python app.py` и откройте
+Запустите `python -m nhl.experiment`, затем `python app.py` и откройте
 http://127.0.0.1:5000. Приложение обучает демонстрационные модели на всей
 доступной расширенной таблице признаков; итоговые метрики для переобученных
 моделей не измерены. Исход прогнозирует случайный лес по статистике за 20 игр.
@@ -129,8 +222,8 @@ http://127.0.0.1:5000. Приложение обучает демонстрац�
 «Обновить данные» дозагружает завершённые матчи и пересчитывает признаки;
 по окончании страница обновляется автоматически. На других страницах во время
 работы показывается индикатор. Подбор моделей не запускается повторно.
-Если собирать данные вручную, запустите `python features.py` и
-`python -c "from experiment import load_features; load_features()"`.
+Если собирать данные вручную, запустите `python -m nhl.features` и
+`python -c "from nhl.experiment import load_features; load_features()"`.
 Дата прогноза может совпадать с последней загруженной датой; при этом все
 матчи этой даты исключаются из истории и обучения для данного прогноза.
 Точность падает по мере устаревания данных; приложение не проверяет, включена
@@ -157,13 +250,13 @@ http://127.0.0.1:5000. Приложение обучает демонстрац�
 запускайте несколько экземпляров одновременно. Для внешней публикации и
 многопользовательской работы приложение не предназначено.
 
-`python extended_metrics.py` сравнивает индивидуальные прогнозы шайб, бросков
+`python -m nhl.extended_metrics` сравнивает индивидуальные прогнозы шайб, бросков
 и штрафных минут с медианой. Результаты — `data/extended_metrics_evaluation.json`.
 Броски в этих данных — только броски в створ, штрафы — минуты, не число удалений.
 
 ## Эксперименты
 
-`python experiment.py` создаёт признаки по предыдущим 5, 10 и 20 играм и
+`python -m nhl.experiment` создаёт признаки по предыдущим 5, 10 и 20 играм и
 показатели отдельно за домашние и гостевые матчи (при отсутствии истории на
 соответствующей площадке используется общая история, а размер выборки указан
 отдельным признаком). Сравниваются наборы без бросков и штрафных минут, с
@@ -176,7 +269,7 @@ http://127.0.0.1:5000. Приложение обучает демонстрац�
 была просмотрена и приведена только как дополнительная исследовательская
 проверка; для независимого теста нужны новые более поздние матчи.
 
-`python experiment_form_calendar.py` проверяет сочетание истории за 5/10/20
+`python -m research.experiment_form_calendar` проверяет сочетание истории за 5/10/20
 игр и календарные признаки (количество матчей за 7 и 10 дней, игра на следующий
 день после предыдущей, серия предшествующих выездных матчей). Сравнение
 сохраняется в `data/form_calendar_comparison.json`; признаки рассчитываются
@@ -185,11 +278,11 @@ http://127.0.0.1:5000. Приложение обучает демонстрац�
 
 ## Сравнение количества сезонов
 
-`python compare_seasons.py` сравнивает ранее выбранные конфигурации с двумя
+`python -m research.compare_seasons` сравнивает ранее выбранные конфигурации с двумя
 и тремя сезонами на одинаковых матчах проверочных периодов. Для первого
 варианта используется снимок `data/matches_before_2024_2025.csv`, для второго —
 актуальный `data/matches.csv`; результат сохраняется в
 `data/season_comparison.json`. Эти периоды уже участвовали в выборе моделей,
 поэтому сравнение исследовательское, а не независимый итоговый тест.
 После добавления нового сезона таблицу признаков можно обновить без повторного
-подбора моделей: `python -c "from experiment import load_features; load_features()"`.
+подбора моделей: `python -c "from nhl.experiment import load_features; load_features()"`.

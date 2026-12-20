@@ -12,9 +12,9 @@ from sklearn.metrics import accuracy_score, f1_score, log_loss, mean_absolute_er
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from features import build_features
+from nhl.features import build_features
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 FOLDS = [("2026-09-01", "2026-10-01"), ("2026-10-01", "2026-11-01"),
          ("2026-11-01", "2026-12-01")]
 

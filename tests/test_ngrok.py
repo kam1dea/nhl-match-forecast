@@ -3,7 +3,7 @@ import types
 import unittest
 from unittest.mock import MagicMock, patch
 
-from start_ngrok import open_tunnel
+from scripts.start_ngrok import open_tunnel
 
 
 class NgrokTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class NgrokTests(unittest.TestCase):
         module = types.SimpleNamespace(forward=MagicMock(return_value="listener"))
         with patch.dict(os.environ, {"NGROK_AUTHTOKEN": "test-token"}), \
              patch.dict("sys.modules", {"ngrok": module}), \
-             patch("start_ngrok.socket.create_connection") as connect:
+             patch("scripts.start_ngrok.socket.create_connection") as connect:
             connect.return_value.__enter__.return_value = object()
             self.assertEqual(open_tunnel("viewer", "a-strong-password"), "listener")
         module.forward.assert_called_once_with("127.0.0.1:5000", authtoken_from_env=True,

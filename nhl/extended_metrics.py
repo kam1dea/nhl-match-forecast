@@ -10,9 +10,9 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from experiment import FOLDS, feature_columns
+from nhl.experiment import FOLDS, feature_columns
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CONFIG = {"window": 20, "feature_set": "all"}
 TARGETS = {
     "goals": ("home_reg_goals", "away_reg_goals"),

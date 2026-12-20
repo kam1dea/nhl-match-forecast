@@ -6,7 +6,7 @@ import csv
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 lock = threading.Lock()
 state = {"running": False, "error": None, "finished_at": None, "added": None, "total": None}
 
@@ -35,9 +35,9 @@ def run(last_day):
         if start_day > end_day:
             raise ValueError("Последняя дата в данных находится в будущем.")
         commands = [
-            [sys.executable, "collect.py", "--start", start_day, "--end", end_day, "--delay", "0.3"],
-            [sys.executable, "features.py"],
-            [sys.executable, "-c", "from experiment import load_features; load_features()"],
+            [sys.executable, "-m", "nhl.collect", "--start", start_day, "--end", end_day, "--delay", "0.3"],
+            [sys.executable, "-m", "nhl.features"],
+            [sys.executable, "-c", "from nhl.experiment import load_features; load_features()"],
         ]
         logs = []
         for command in commands:
@@ -52,7 +52,7 @@ def run(last_day):
             raise RuntimeError(f"Получены ошибки по матчам: {len(errors)}; см. data/errors.json")
         with (ROOT / "data/matches.csv").open(encoding="utf-8-sig", newline="") as file:
             current = {row["game_id"] for row in csv.DictReader(file)}
-        from team_catalog import team_catalog
+        from nhl.team_catalog import team_catalog
         team_catalog.cache_clear()
         with lock:
             state.update(error=None, finished_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),

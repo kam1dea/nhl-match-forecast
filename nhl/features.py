@@ -5,7 +5,7 @@ from datetime import date
 from itertools import groupby
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 METRICS = ("goals_for", "goals_against", "shots_for", "shots_against",
            "penalty_minutes", "win", "draw")
 
