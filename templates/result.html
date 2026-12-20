@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогноз матча НХЛ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+{% include 'header.html' %}<main>
+{% from 'team_macros.html' import badge, matchup %}
+<a class="button button-secondary back-link" href="{{ url_for('fixtures') }}">← Назад к расписанию</a>
+<p class="eyebrow">Матчи · НХЛ</p><h1>Прогноз матча</h1>
+<p class="muted">Начало: <time data-utc="{{ start_utc }}">{{ start_utc }}</time> · данные по {{ result.data_through }}</p>
+{% for category, message in get_flashed_messages(with_categories=true) %}<p role="status" class="{% if category == 'error' %}error{% else %}notice{% endif %}">{{ message }}</p>{% endfor %}
+<div class="card">{{ matchup(result.home, result.away) }}
+<div class="grid"><div class="value">Победа хозяев<strong>{{ result.probabilities.home }}%</strong></div><div class="value">Ничья<strong>{{ result.probabilities.draw }}%</strong></div><div class="value">Победа гостей<strong>{{ result.probabilities.away }}%</strong></div><div class="value">Шайбы<strong>{{ result.goals }}</strong></div></div>
+{% if already_saved %}<p class="notice" role="status">Прогноз для этого матча уже сохранён. Повторный расчёт не изменит его.</p>
+{% else %}<form action="/schedule/save" method="post" class="actions"><input type="hidden" name="token" value="{{ save_token }}"><button type="submit">Сохранить прогноз</button><span class="muted small">Сохранится показанный расчёт; он будет доступен в истории.</span></form>{% endif %}</div>
+{% include 'metric_cards.html' %}
+<div class="card"><h2>Показатели команд</h2><p class="muted">Средние за последние {{ result.window }} игр</p>
+<div class="grid">{% for side, name in [('home', result.home), ('away', result.away)] %}<div class="value">{{ badge(name) }}<p>Шайбы: {{ result.stats[side].goals }}<br>Пропущено: {{ result.stats[side].against }}<br>Броски в створ: {{ result.stats[side].shots }}<br>Штрафные минуты: {{ result.stats[side].penalty }}<br>Дни отдыха: {{ result.stats[side].rest }}</p></div>{% endfor %}</div></div>
+</main></body></html>

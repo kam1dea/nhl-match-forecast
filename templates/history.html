@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>История прогнозов</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+{% include 'header.html' %}<main>
+{% from 'team_macros.html' import matchup %}
+<p class="eyebrow">Ваши сохранения</p>
+<h1>История прогнозов</h1>
+<p class="muted">Последняя дата в загруженных результатах: {{ last_day }}. Сопоставление появится после загрузки завершённого матча. Вероятности и фактический счёт относятся к основному времени.</p>
+<nav class="history-tabs" aria-label="Группы прогнозов">
+  <a href="{{ url_for('forecast_history', group='pending') }}" class="{% if group == 'pending' %}active{% endif %}" {% if group == 'pending' %}aria-current="page"{% endif %}>Ожидают загрузки результата <span>{{ pending|length }}</span></a>
+  <a href="{{ url_for('forecast_history', group='finished') }}" class="{% if group == 'finished' %}active{% endif %}" {% if group == 'finished' %}aria-current="page"{% endif %}>Результат загружен <span>{{ finished|length }}</span></a>
+</nav>
+{% if finished and group == 'finished' %}<div class="card"><p>Верных исходов: <strong>{{ correct }} из {{ finished|length }}</strong> · Средняя ошибка по шайбам: <strong>{{ '%.2f'|format(mae) }}</strong></p></div>{% endif %}
+{% if forecasts %}
+{% set title = 'Ожидают загрузки результата' if group == 'pending' else 'Результат загружен' %}
+{% set items = pending if group == 'pending' else finished %}
+<section class="history-section"><h2>{{ title }}</h2>
+{% if items %}<div class="history-groups" id="history-matches">
+{% for day, day_items in items|groupby('match_date') %}
+<section class="history-day"><h3 class="history-date">{{ day }}</h3><div class="history-list">
+{% for item in day_items %}<div class="card history-card" data-match-utc="{{ item.start_utc }}"><div class="card-head"><div class="history-heading">{{ matchup(item.home, item.away) }}<span class="history-start">Начало: <time data-utc="{{ item.start_utc }}" data-format="clock">{{ item.start_utc }}</time></span></div><div class="history-meta"><span class="tag">{% if item.actual %}Результат загружен{% else %}Ожидается результат{% endif %}</span></div></div>
+<p>Прогноз: хозяева {{ item.probabilities.home }}% · ничья {{ item.probabilities.draw }}% · гости {{ item.probabilities.away }}% · шайбы {{ item.goals }}</p>
+{% if item.metrics %}<p>Шайбы хозяев/гостей: {{ item.metrics.goals.home }} / {{ item.metrics.goals.away }} · броски: {{ item.metrics.shots.home }} / {{ item.metrics.shots.away }} · штрафные минуты: {{ item.metrics.penalties.home }} / {{ item.metrics.penalties.away }}</p>{% endif %}
+{% if item.actual %}<p>Факт: {{ item.actual.home_reg_goals }}:{{ item.actual.away_reg_goals }} · шайбы {{ item.actual.total_reg_goals }}</p>{% else %}<p class="muted">Результат ещё не загружен.</p>{% endif %}
+<div class="history-footer"><span class="muted small">Сохранён <time data-utc="{{ item.created_utc }}">{{ item.created_utc }}</time> · данные по {{ item.data_through }}</span>
+<form action="/history/{{ item.game_id }}/delete" method="post" onsubmit="return confirm('Удалить сохранённый прогноз? Это действие нельзя отменить.');"><input type="hidden" name="confirm" value="yes"><input type="hidden" name="group" value="{{ group }}"><button class="button-danger" type="submit">Удалить прогноз</button></form></div></div>
+{% endfor %}</div></section>
+{% endfor %}</div>
+{% else %}<p class="muted small">Матчей в этой группе пока нет.</p>{% endif %}
+</section>
+{% else %}<div class="card empty"><h2>Пока нет сохранённых прогнозов</h2><p>Выберите предстоящий матч, рассчитайте прогноз и сохраните его.</p><a class="button button-secondary" href="/schedule">Перейти к расписанию</a></div>{% endif %}
+</main></body></html>

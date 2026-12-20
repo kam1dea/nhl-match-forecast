@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обновление данных НХЛ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+{% include 'header.html' %}<main>
+<p class="eyebrow">Данные · НХЛ</p><h1>Обновление данных</h1>
+<p class="muted lead">Загрузка завершённых матчей и пересчёт показателей команд.</p>
+<div class="card">
+  <div class="card-head"><div><h2>Актуальность данных</h2>
+    <p class="muted">Последняя дата в загруженных матчах: <strong>{{ last_day }}</strong><br>
+      Всего матчей: <strong>{{ total_games }}</strong></p></div>
+    <form action="{{ url_for('update') }}" method="post"><button type="submit" {% if update.running %}disabled{% endif %}>↻ Обновить данные</button></form>
+  </div>
+  {% if update.running %}<p class="muted" data-update-running>Обновление выполняется; прогнозы временно отключены. Страница обновится автоматически.</p>{% endif %}
+  {% if update.finished_at %}<p class="notice">Последнее успешное обновление: <time data-utc="{{ update.finished_at }}">—</time><br>Добавлено матчей: {{ update.added }}.</p>{% endif %}
+  {% if update.error %}<p role="alert" class="error">Обновление не завершено: {{ update.error }}. Повторите обновление перед прогнозом.</p>{% endif %}
+  <p class="muted small">Модели обучаются заново при следующем прогнозе.</p>
+</div>
+</main></body></html>

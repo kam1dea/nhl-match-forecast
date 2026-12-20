@@ -1,0 +1,2 @@
+# Optional: protected ngrok tunnel for a local demonstration.
+ngrok>=1.8,<2

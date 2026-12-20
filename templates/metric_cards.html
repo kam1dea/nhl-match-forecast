@@ -1,0 +1,30 @@
+<div class="card">
+  <h2>Индивидуальные показатели матча</h2>
+  <p class="muted">Оценки на основное время · {{ team_info(result.home).name }} — {{ team_info(result.away).name }}</p>
+  <section class="metric-group">
+  <h3>Шайбы и счёт</h3>
+  <div class="grid">
+    <div class="value">Шайбы хозяев<strong>{{ result.metrics.goals.home }}</strong></div>
+    <div class="value">Шайбы гостей<strong>{{ result.metrics.goals.away }}</strong></div>
+    <div class="value">Всего шайб<strong>{{ result.metrics.goals.total }}</strong></div>
+    <div class="value">Условный счёт<strong>{{ result.score.home }}:{{ result.score.away }}</strong></div>
+  </div>
+  </section>
+  <section class="metric-group">
+  <h3>Броски в створ</h3>
+  <div class="grid">
+    <div class="value">Броски в створ: хозяева<strong>{{ result.metrics.shots.home }}</strong></div>
+    <div class="value">Броски в створ: гости<strong>{{ result.metrics.shots.away }}</strong></div>
+    <div class="value">Броски в створ: всего<strong>{{ result.metrics.shots.total }}</strong></div>
+  </div>
+  </section>
+  <section class="metric-group">
+  <h3>Штрафные минуты</h3>
+  <div class="grid">
+    <div class="value">Штрафные минуты: хозяева<strong>{{ result.metrics.penalties.home }}</strong></div>
+    <div class="value">Штрафные минуты: гости<strong>{{ result.metrics.penalties.away }}</strong></div>
+    <div class="value">Штрафные минуты: всего<strong>{{ result.metrics.penalties.total }}</strong></div>
+  </div>
+  </section>
+  <p class="muted small">Условный счёт — округлённые оценки шайб команд. Показатели относятся к основному времени.</p>
+</div>

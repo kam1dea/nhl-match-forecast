@@ -1,0 +1,17 @@
+# Local data, cached NHL responses, personal forecasts and generated reports
+data/*
+!data/.gitkeep
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.db
+*.log
+.pytest_cache/
+.vscode/
+ngrok*.yml
+ngrok*.yaml

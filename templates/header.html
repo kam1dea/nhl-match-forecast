@@ -1,0 +1,14 @@
+<header class="topbar"><div class="topbar-inner">
+  <nav class="nav" aria-label="Основная навигация">
+    <a href="/schedule" class="{% if request.path.startswith('/schedule') %}active{% endif %}">Расписание</a>
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}">Ручной прогноз</a>
+    <a href="/history" class="{% if request.path.startswith('/history') %}active{% endif %}">История</a>
+    <a href="/update" class="{% if request.path == '/update' %}active{% endif %}">Обновление данных</a>
+  </nav>
+  <label class="zone"><span>Время</span><select id="display-zone" aria-label="Часовой пояс"><option value="">Время устройства</option><option value="Europe/Moscow">Москва</option><option value="Asia/Yekaterinburg">Екатеринбург</option><option value="Asia/Novosibirsk">Новосибирск</option><option value="Asia/Vladivostok">Владивосток</option><option value="UTC">Всемирное время</option></select></label>
+</div></header>
+<div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" hidden>
+  <span class="loading-spinner" aria-hidden="true"></span><span class="loading-text">Загрузка…</span>
+</div>
+<script defer src="{{ url_for('static', filename='time.js') }}"></script>
+<script defer src="{{ url_for('static', filename='loading.js') }}"></script>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предстоящие матчи НХЛ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+{% include 'header.html' %}<main>
+{% from 'team_macros.html' import badge %}
+<p class="eyebrow">Матчи · НХЛ</p>
+<h1>Предстоящие матчи НХЛ</h1>
+<div class="card">
+{% for category, message in get_flashed_messages(with_categories=true) %}<p role="status" class="{% if category == 'error' %}error{% else %}notice{% endif %}">{{ message }}</p>{% endfor %}
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+{% if fixtures %}
+<h2>Выбор матча</h2><form method="post" id="fixture-form">
+<div class="fixtures" id="fixtures">
+{% for day, day_games in fixtures|groupby('schedule_date') %}
+<section class="fixture-day"><h3 class="fixture-date">{{ day }}</h3><div class="fixture-list">
+{% for game in day_games %}
+<div class="fixture-row" data-match-utc="{{ game.startTimeUTC }}">
+  <label class="fixture-choice">
+    <input class="fixture-radio" type="radio" name="game_id" value="{{ game.id }}" required {% if request.form.get('game_id') == game.id|string %}checked{% endif %}>
+    <span class="fixture-teams">
+      <span class="team-badge">{{ badge(game.homeTeam.abbrev) }}</span>
+      <span class="fixture-divider">—</span>
+      <span class="team-badge">{{ badge(game.awayTeam.abbrev) }}</span>
+    </span>
+  </label>
+  <div class="fixture-time-panel"><span class="fixture-time-label">Начало</span><time class="fixture-time" data-utc="{{ game.startTimeUTC }}" data-format="clock">{{ game.startTimeUTC }}</time></div>
+</div>
+{% endfor %}</div></section>
+{% endfor %}</div><div class="floating-actions" id="floating-predict"><button type="submit">Рассчитать прогноз</button></div></form>
+<script defer src="{{ url_for('static', filename='fixture-actions.js') }}"></script>
+{% else %}<p>Подходящие предстоящие матчи не найдены.</p>{% endif %}
+</div>
+</main></body></html>

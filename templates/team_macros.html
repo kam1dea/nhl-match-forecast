@@ -1,0 +1,11 @@
+{% macro badge(code, size='normal') -%}
+  {% set team = team_info(code) %}
+  <span class="team-badge team-badge--{{ size }}">
+    {% if team.logo %}<img class="team-logo" src="{{ team.logo }}" alt="" loading="lazy">{% endif %}
+    <span>{{ team.name }}</span>
+  </span>
+{%- endmacro %}
+
+{% macro matchup(home, away) -%}
+  <div class="matchup">{{ badge(home, 'large') }}<span class="matchup-divider">—</span>{{ badge(away, 'large') }}</div>
+{%- endmacro %}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Прогноз матчей НХЛ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script defer src="{{ url_for('static', filename='team-picker.js') }}"></script>
+</head>
+<body>{% include 'header.html' %}<main>
+  {% from 'team_macros.html' import matchup %}
+  <p class="eyebrow">Анализ · НХЛ</p>
+  <h1>Прогноз матчей НХЛ</h1>
+  <p class="muted">Выберите команды и дату, чтобы получить прогноз на основное время матча.</p>
+  <div class="card">
+    <p class="muted">Последняя дата в наборе данных: <strong>{{ last_day }}</strong>. Прогноз использует только загруженную историю; новые матчи автоматически не обновляются.</p>
+    <form method="post">
+      <div class="grid">
+        {% for role, title, selected in [('home', 'Хозяева', home), ('away', 'Гости', away)] %}
+        <div class="team-picker">
+          <label for="team-{{ role }}">{{ title }}</label>
+          <select id="team-{{ role }}" name="{{ role }}" required>
+            <option value="">Выберите команду</option>
+            {% for team in teams %}<option value="{{ team }}" {% if team == selected %}selected{% endif %}>{{ team_info(team).name }}</option>{% endfor %}
+          </select>
+          <details class="team-picker-menu" hidden>
+            <summary aria-label="{{ title }}: выбрать команду">
+              <span class="team-picker-selected">
+                {% if selected %}{% set selected_team = team_info(selected) %}{% if selected_team.logo %}<img class="team-logo" src="{{ selected_team.logo }}" alt="">{% endif %}<span>{{ selected_team.name }}</span>
+                {% else %}<span class="team-picker-placeholder">Выберите команду</span>{% endif %}
+              </span><span class="team-picker-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="team-picker-options">
+              {% for team in teams %}{% set info = team_info(team) %}
+              <button type="button" class="team-picker-option" data-team="{{ team }}" {% if team == selected %}aria-current="true"{% endif %}>
+                {% if info.logo %}<img class="team-logo" src="{{ info.logo }}" alt="" loading="lazy">{% endif %}<span>{{ info.name }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </details>
+          <span class="team-picker-error" role="status" hidden>Выберите команду.</span>
+        </div>
+        {% endfor %}
+        <label>Дата матча<input type="date" name="date" value="{{ date }}" min="{{ min_date }}" required></label>
+      </div>
+      <div class="actions"><button type="submit">Рассчитать прогноз</button></div>
+    </form>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  </div>
+  {% if result %}
+  <div class="card">
+    {{ matchup(result.home, result.away) }}
+    <p class="muted">Оценка на {{ result.date }} по имеющейся истории.</p>
+    <p class="muted">История использована по {{ result.data_through }}; матчи в день прогноза исключены.</p>
+    <div class="result">
+      <div class="value">Победа хозяев<strong>{{ result.probabilities.home }}%</strong></div>
+      <div class="value">Ничья<strong>{{ result.probabilities.draw }}%</strong></div>
+      <div class="value">Победа гостей<strong>{{ result.probabilities.away }}%</strong></div>
+      <div class="value">Всего шайб<strong>{{ result.goals }}</strong></div>
+    </div>
+  </div>
+  {% include 'metric_cards.html' %}
+  {% endif %}
+</main></body></html>
